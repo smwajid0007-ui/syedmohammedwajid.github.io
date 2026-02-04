@@ -1,0 +1,2075 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syed Mohammed Wajid | AI-Augmented Network Engineer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #020205;
+            --secondary: #0a0a12;
+            --accent: #00f0ff;
+            --accent2: #ff00a0;
+            --accent3: #7000ff;
+            --text: #8892b0;
+            --text-light: #ccd6f6;
+            --white: #e6f1ff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor with Trail */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+            mix-blend-mode: difference;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(0,240,255,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s ease;
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0.5;
+            filter: blur(2px);
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            color: var(--white);
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--accent2);
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--accent);
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 85px, 0); }
+            20% { clip: rect(63px, 9999px, 130px, 0); }
+            40% { clip: rect(25px, 9999px, 5px, 0); }
+            60% { clip: rect(76px, 9999px, 100px, 0); }
+            80% { clip: rect(15px, 9999px, 170px, 0); }
+            100% { clip: rect(50px, 9999px, 90px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            20% { clip: rect(20px, 9999px, 60px, 0); }
+            40% { clip: rect(90px, 9999px, 140px, 0); }
+            60% { clip: rect(15px, 9999px, 50px, 0); }
+            80% { clip: rect(70px, 9999px, 120px, 0); }
+            100% { clip: rect(30px, 9999px, 80px, 0); }
+        }
+
+        /* Holographic Effect */
+        .holographic {
+            background: linear-gradient(
+                135deg,
+                rgba(0,240,255,0.1) 0%,
+                rgba(112,0,255,0.1) 25%,
+                rgba(255,0,160,0.1) 50%,
+                rgba(0,240,255,0.1) 75%,
+                rgba(112,0,255,0.1) 100%
+            );
+            background-size: 400% 400%;
+            animation: holographic-shift 8s ease infinite;
+            border: 1px solid rgba(0,240,255,0.3);
+            box-shadow: 
+                0 0 20px rgba(0,240,255,0.2),
+                inset 0 0 20px rgba(0,240,255,0.1);
+        }
+
+        @keyframes holographic-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Scanline Effect */
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanlines::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,240,255,0.03) 2px,
+                rgba(0,240,255,0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(2,2,5,0.95), transparent);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,240,255,0.1);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: logo-float 3s ease-in-out infinite;
+        }
+
+        @keyframes logo-float {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            50% { transform: translateY(-5px) rotateY(5deg); }
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 3rem;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s;
+            transform-style: preserve-3d;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+            transform: translateZ(20px);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .nav-links a:hover::before {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 10%;
+            position: relative;
+            perspective: 2000px;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 10;
+            transform-style: preserve-3d;
+        }
+
+        .hero-greeting {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            opacity: 0;
+            transform: translateY(30px);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1rem;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            font-family: 'Courier New', monospace;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* 3D Network Topology Visualization */
+        .network-viz {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 500px;
+            height: 500px;
+            perspective: 1000px;
+        }
+
+        .network-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(0,240,255,0.8), transparent);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            box-shadow: 0 0 30px var(--accent);
+            animation: node-pulse 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .network-node:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 50px var(--accent), 0 0 100px var(--accent2);
+        }
+
+        @keyframes node-pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--accent); }
+            50% { box-shadow: 0 0 40px var(--accent), 0 0 60px var(--accent2); }
+        }
+
+        .network-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            transform-origin: left center;
+            opacity: 0.6;
+            animation: data-flow 2s linear infinite;
+        }
+
+        @keyframes data-flow {
+            0% { background-position: 0% 50%; opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { background-position: 100% 50%; opacity: 0.3; }
+        }
+
+        .data-packet {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: packet-move 3s linear infinite;
+        }
+
+        @keyframes packet-move {
+            0% { offset-distance: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { offset-distance: 100%; opacity: 0; }
+        }
+
+        /* 3D Buttons with Holographic Effect */
+        .btn-3d {
+            position: relative;
+            padding: 1.2rem 3rem;
+            background: transparent;
+            border: none;
+            color: var(--white);
+            font-size: 1rem;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            transform: translateZ(-10px);
+            transition: all 0.3s;
+            opacity: 0.8;
+        }
+
+        .btn-3d::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            transform: translateZ(10px);
+            transition: all 0.3s;
+            background: rgba(0,240,255,0.05);
+        }
+
+        .btn-3d:hover {
+            transform: translateZ(30px) rotateX(10deg);
+            letter-spacing: 2px;
+        }
+
+        .btn-3d:hover::before {
+            transform: translateZ(-30px);
+            opacity: 1;
+            filter: blur(20px);
+        }
+
+        .btn-3d:hover::after {
+            background: rgba(0,240,255,0.2);
+            box-shadow: 
+                0 0 30px rgba(0,240,255,0.8),
+                0 0 60px rgba(0,240,255,0.4),
+                inset 0 0 30px rgba(0,240,255,0.2);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 120px 10%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4rem;
+            gap: 1rem;
+            transform-style: preserve-3d;
+        }
+
+        .section-number {
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--white);
+            font-weight: 700;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: inline-block;
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            margin-left: 2rem;
+            vertical-align: middle;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* 3D About Section */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+        }
+
+        .about-text p {
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+            text-shadow: 0 0 10px rgba(0,240,255,0.5);
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .highlight:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* 3D Morphing Stats */
+        .stats-morph {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+
+        .stat-shape {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,240,255,0.05);
+            border: 2px solid rgba(0,240,255,0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.5s;
+            cursor: pointer;
+        }
+
+        .stat-shape:hover {
+            transform: scale(1.1) rotateY(10deg);
+            border-color: var(--accent);
+            box-shadow: 0 0 40px rgba(0,240,255,0.3);
+        }
+
+        .stat-number-morph {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0,240,255,0.5);
+        }
+
+        .stat-label-morph {
+            font-size: 1rem;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        /* 3D Experience Timeline */
+        .experience-3d {
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent));
+            border-radius: 2px;
+            transform: scaleY(0);
+            transform-origin: top;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .exp-card-3d {
+            background: rgba(0,240,255,0.02);
+            border: 1px solid rgba(0,240,255,0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.5s;
+            opacity: 0;
+            transform: translateX(-100px) rotateY(-10deg);
+            backdrop-filter: blur(10px);
+        }
+
+        .exp-card-3d::before {
+            content: '';
+            position: absolute;
+            left: -3rem;
+            top: 3rem;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--accent), 0 0 40px var(--accent);
+            transform: translateX(-50%);
+            animation: timeline-pulse 2s infinite;
+        }
+
+        @keyframes timeline-pulse {
+            0%, 100% { box-shadow: 0 0 20px var(--accent); }
+            50% { box-shadow: 0 0 40px var(--accent), 0 0 60px var(--accent2); }
+        }
+
+        .exp-card-3d:hover {
+            transform: translateZ(50px) rotateY(5deg);
+            border-color: rgba(0,240,255,0.5);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.4),
+                0 0 60px rgba(0,240,255,0.2),
+                inset 0 0 60px rgba(0,240,255,0.05);
+        }
+
+        .exp-header-3d {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .exp-title-3d {
+            font-size: 1.5rem;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(0,240,255,0.3);
+        }
+
+        .exp-company-3d {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .exp-date-3d {
+            background: rgba(0,240,255,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            border: 1px solid rgba(0,240,255,0.3);
+            box-shadow: 0 0 10px rgba(0,240,255,0.2);
+        }
+
+        .exp-highlights-3d {
+            list-style: none;
+        }
+
+        .exp-highlights-3d li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .exp-highlights-3d li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .ai-badge-3d {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(255,0,160,0.1));
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+            border: 1px solid rgba(0,240,255,0.3);
+            animation: pulse-glow 2s infinite;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-badge-3d:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0,240,255,0.4);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,240,255,0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(0,240,255,0); }
+        }
+
+        /* 3D Skills Constellation */
+        .skills-constellation {
+            position: relative;
+            height: 700px;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .skill-star {
+            position: absolute;
+            background: rgba(0,240,255,0.1);
+            border: 1px solid rgba(0,240,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0,240,255,0.1);
+        }
+
+        .skill-star::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+
+        .skill-star:hover {
+            transform: scale(1.3) translateZ(50px);
+            border-color: var(--accent);
+            color: var(--white);
+            box-shadow: 0 0 40px rgba(0,240,255,0.6);
+            z-index: 100;
+        }
+
+        .skill-star:hover::before {
+            opacity: 0.3;
+        }
+
+        .constellation-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,240,255,0.3), transparent);
+            transform-origin: left center;
+            pointer-events: none;
+        }
+
+        /* 3D Project Cards with Tilt */
+        .projects-3d {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            perspective: 2000px;
+        }
+
+        .project-card-3d {
+            background: rgba(0,240,255,0.02);
+            border: 1px solid rgba(0,240,255,0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transform-style: preserve-3d;
+            transition: all 0.5s;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: rotateY(30deg) translateZ(-100px);
+            backdrop-filter: blur(10px);
+        }
+
+        .project-card-3d::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,240,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .project-card-3d::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                transparent 40%,
+                rgba(0,240,255,0.1) 50%,
+                transparent 60%
+            );
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .project-card-3d:hover::before {
+            opacity: 1;
+        }
+
+        .project-card-3d:hover::after {
+            transform: translateX(100%);
+        }
+
+        .project-card-3d:hover {
+            transform: translateZ(50px) rotateY(0deg);
+            border-color: rgba(0,240,255,0.5);
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.5),
+                0 0 100px rgba(0,240,255,0.2),
+                inset 0 0 60px rgba(0,240,255,0.05);
+        }
+
+        .project-icon-3d {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            transform: translateZ(30px);
+            box-shadow: 0 10px 30px rgba(0,240,255,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-icon-3d::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255,255,255,0.3) 50%,
+                transparent 70%
+            );
+            transform: rotate(45deg) translateY(-100%);
+            transition: transform 0.6s;
+        }
+
+        .project-card-3d:hover .project-icon-3d::before {
+            transform: rotate(45deg) translateY(100%);
+        }
+
+        .project-title-3d {
+            font-size: 1.3rem;
+            color: var(--white);
+            margin-bottom: 1rem;
+            transform: translateZ(20px);
+        }
+
+        .project-desc-3d {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            transform: translateZ(10px);
+        }
+
+        .project-tech-3d {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            transform: translateZ(15px);
+        }
+
+        .tech-tag-3d {
+            background: rgba(0,240,255,0.1);
+            border: 1px solid rgba(0,240,255,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            transition: all 0.3s;
+        }
+
+        .tech-tag-3d:hover {
+            background: rgba(0,240,255,0.2);
+            transform: translateZ(10px);
+            box-shadow: 0 0 10px rgba(0,240,255,0.3);
+        }
+
+        .project-result-3d {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(0,240,255,0.1);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateZ(25px);
+        }
+
+        /* 3D Certifications with Flip */
+        .certs-3d {
+            display: flex;
+            gap: 3rem;
+            perspective: 1000px;
+        }
+
+        .cert-card-3d {
+            flex: 1;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            opacity: 0;
+            transform: rotateY(90deg);
+        }
+
+        .cert-front, .cert-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s;
+        }
+
+        .cert-front {
+            background: rgba(0,240,255,0.05);
+            border: 2px solid rgba(0,240,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .cert-back {
+            background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(255,0,160,0.1));
+            border: 2px solid rgba(0,240,255,0.3);
+            transform: rotateY(180deg);
+        }
+
+        .cert-card-3d:hover .cert-front {
+            transform: rotateY(180deg);
+        }
+
+        .cert-card-3d:hover .cert-back {
+            transform: rotateY(0deg);
+        }
+
+        .cert-icon-3d {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0,240,255,0.5));
+        }
+
+        .cert-title-3d {
+            font-size: 1.5rem;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .cert-date-3d {
+            color: var(--accent);
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cert-skills-3d {
+            list-style: none;
+            text-align: center;
+        }
+
+        .cert-skills-3d li {
+            margin-bottom: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .cert-verify {
+            margin-top: 2rem;
+            padding: 0.8rem 2rem;
+            background: rgba(0,240,255,0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .cert-verify:hover {
+            background: var(--accent);
+            color: var(--primary);
+            box-shadow: 0 0 30px var(--accent);
+        }
+
+        /* Contact 3D Holographic */
+        .contact-3d {
+            text-align: center;
+            perspective: 1000px;
+        }
+
+        .contact-title-3d {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            transform-style: preserve-3d;
+        }
+
+        .contact-text-3d {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            line-height: 1.8;
+        }
+
+        .contact-hologram {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .contact-item-3d {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: hologram-float 4s ease-in-out infinite;
+        }
+
+        .contact-item-3d:nth-child(2) { animation-delay: -1s; }
+        .contact-item-3d:nth-child(3) { animation-delay: -2s; }
+        .contact-item-3d:nth-child(4) { animation-delay: -3s; }
+
+        @keyframes hologram-float {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            50% { transform: translateY(-20px) rotateY(10deg); }
+        }
+
+        .contact-item-inner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,240,255,0.05);
+            border: 2px solid rgba(0,240,255,0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-light);
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .contact-item-3d:hover .contact-item-inner {
+            background: rgba(0,240,255,0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateZ(30px) scale(1.1);
+            box-shadow: 
+                0 0 30px rgba(0,240,255,0.4),
+                inset 0 0 30px rgba(0,240,255,0.1);
+        }
+
+        .contact-item-inner i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-item-inner span {
+            font-size: 0.8rem;
+        }
+
+        /* Footer with Matrix Effect */
+        footer {
+            text-align: center;
+            padding: 3rem;
+            border-top: 1px solid rgba(0,240,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .footer-glow {
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent), transparent);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .social-3d {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-item-3d {
+            width: 60px;
+            height: 60px;
+            background: rgba(0,240,255,0.05);
+            border: 2px solid rgba(0,240,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .social-item-3d::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            opacity: 0;
+            z-index: -1;
+            filter: blur(15px);
+            transition: opacity 0.3s;
+        }
+
+        .social-item-3d:hover {
+            transform: translateZ(20px) rotateY(360deg) scale(1.2);
+            background: rgba(0,240,255,0.1);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .social-item-3d:hover::before {
+            opacity: 0.6;
+        }
+
+        /* Particle Explosion Effect */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9996;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .network-viz { display: none; }
+            .about-grid { grid-template-columns: 1fr; }
+            .stats-morph { display: none; }
+            .certs-3d { flex-direction: column; }
+            .skills-constellation { height: 500px; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .cursor, .cursor-follower, .cursor-trail { display: none; }
+            body { cursor: auto; }
+            .contact-item-3d { width: 100px; height: 100px; }
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loader-text {
+            font-size: 2rem;
+            color: var(--accent);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px var(--accent);
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(0,240,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            width: 0%;
+            animation: load 2s ease-out forwards;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        @keyframes load {
+            to { width: 100%; }
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-text">INITIALIZING...</div>
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- 3D Background Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo glitch" data-text="SMW.">SMW.</a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#certifications">Certifications</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero scanlines">
+        <div class="hero-content">
+            <p class="hero-greeting">Hi, my name is</p>
+            <h1 class="hero-title glitch" data-text="Syed Mohammed Wajid">Syed Mohammed Wajid</h1>
+            <h2 class="hero-subtitle">I bridge networks with intelligence.</h2>
+            <p class="hero-description">
+                I'm an <span class="highlight">IT Systems Engineer</span> specializing in enterprise 
+                network infrastructure and <span class="highlight">AI-augmented operations</span>. 
+                With 3+ years of experience managing Cisco environments and a unique expertise in 
+                AI-powered automation, I deliver infrastructure solutions that are secure, scalable, 
+                and intelligently efficient.
+            </p>
+            <div class="hero-buttons">
+                <a href="#projects" class="btn-3d holographic">View My Work</a>
+                <a href="#contact" class="btn-3d holographic">Contact Me</a>
+            </div>
+        </div>
+
+        <!-- 3D Network Topology Visualization -->
+        <div class="network-viz" id="network-viz">
+            <div class="network-node" style="top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10;">
+                <i class="fas fa-server"></i>
+            </div>
+            <div class="network-node" style="top: 20%; left: 20%;">
+                <i class="fas fa-router"></i>
+            </div>
+            <div class="network-node" style="top: 20%; right: 20%;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="network-node" style="bottom: 20%; left: 20%;">
+                <i class="fas fa-cloud"></i>
+            </div>
+            <div class="network-node" style="bottom: 20%; right: 20%;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="network-node" style="top: 50%; left: 10%;">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            <div class="network-node" style="top: 50%; right: 10%;">
+                <i class="fas fa-database"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="scanlines">
+        <div class="section-header">
+            <span class="section-number">01.</span>
+            <h2 class="section-title">About Me</h2>
+        </div>
+        <div class="about-grid">
+            <div class="about-text">
+                <p>
+                    Hello! I'm Syed Mohammed Wajid, an IT Systems Engineer based in Riyadh, Saudi Arabia. 
+                    My journey in technology started with a <span class="highlight">Diploma and Bachelor's in Electronics and Communication Engineering</span>, 
+                    which laid the foundation for my deep understanding of network infrastructure.
+                </p>
+                <p>
+                    For the past <span class="highlight">3+ years</span>, I've been managing enterprise network 
+                    infrastructure at <strong>Dyce Technologies</strong>, where I've had the opportunity to work 
+                    with complex Cisco environments, Palo Alto security systems, and multi-site deployments.
+                </p>
+                <p>
+                    What truly sets me apart is my integration of <span class="highlight">AI tools</span> into 
+                    traditional network operations. While I can configure OSPF and troubleshoot spanning-tree 
+                    issues, I also leverage AI to automate documentation, accelerate troubleshooting, and 
+                    optimize security policies—achieving <span class="highlight">40-60% efficiency improvements</span>.
+                </p>
+                <p>
+                    I'm currently seeking new opportunities in Riyadh where I can bring this unique combination 
+                    of enterprise networking expertise and AI-augmented innovation to challenging infrastructure projects.
+                </p>
+            </div>
+            <div class="stats-morph" id="stats-morph">
+                <div class="stat-shape holographic" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+                    <span class="stat-number-morph" id="stat-number">3+</span>
+                    <span class="stat-label-morph">Years<br>Experience</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience">
+        <div class="section-header">
+            <span class="section-number">02.</span>
+            <h2 class="section-title">Experience</h2>
+        </div>
+        <div class="experience-3d">
+            <div class="timeline-line"></div>
+            
+            <div class="exp-card-3d holographic">
+                <div class="exp-header-3d">
+                    <div>
+                        <h3 class="exp-title-3d">Network Engineer</h3>
+                        <p class="exp-company-3d">Dyce Technologies Pvt Ltd, Hyderabad, India</p>
+                    </div>
+                    <span class="exp-date-3d">Sept 2022 – Oct 2025</span>
+                </div>
+                
+                <ul class="exp-highlights-3d">
+                    <li>Designed and maintained enterprise network infrastructure across multiple branch locations, managing <strong>500+ endpoints</strong> with 99.9% uptime</li>
+                    <li>Configured and optimized Cisco enterprise equipment: Routers (800-7200 series) and Switches (Catalyst 2950-3750)</li>
+                    <li>Implemented complex VLAN architectures, OSPF/EIGRP routing, and 802.1Q trunking for network segmentation</li>
+                    <li>Managed Palo Alto and Cisco ASA firewalls, achieving <strong>99.5% security compliance</strong> across all sites</li>
+                    <li>Administered Active Directory, Exchange Server, and Office 365 environments supporting <strong>300+ users</strong></li>
+                </ul>
+                
+                <span class="ai-badge-3d holographic"><i class="fas fa-robot"></i> AI-Augmented Operations</span>
+                
+                <ul class="exp-highlights-3d" style="margin-top: 1rem;">
+                    <li>Reduced network documentation time by <strong>60%</strong> using AI-generated documentation</li>
+                    <li>Decreased mean time to resolution (MTTR) by <strong>40%</strong> through AI-assisted troubleshooting</li>
+                    <li>Automated user onboarding process from 2 hours to <strong>15 minutes</strong> using AI-assisted PowerShell scripts</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+        <div class="section-header">
+            <span class="section-number">03.</span>
+            <h2 class="section-title">Technical Skills</h2>
+        </div>
+        <div class="skills-constellation" id="skills-constellation">
+            <!-- Skills will be generated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+        <div class="section-header">
+            <span class="section-number">04.</span>
+            <h2 class="section-title">AI-Network Projects</h2>
+        </div>
+        <div class="projects-3d">
+            <div class="project-card-3d holographic">
+                <div class="project-icon-3d">
+                    <i class="fas fa-file-code"></i>
+                </div>
+                <h3 class="project-title-3d">Intelligent Network Documentation</h3>
+                <p class="project-desc-3d">
+                    AI-powered system that connects to Cisco devices via SSH, extracts running configurations, 
+                    and generates human-readable network documentation automatically.
+                </p>
+                <div class="project-tech-3d">
+                    <span class="tech-tag-3d">Python</span>
+                    <span class="tech-tag-3d">Netmiko</span>
+                    <span class="tech-tag-3d">OpenAI API</span>
+                    <span class="tech-tag-3d">Jinja2</span>
+                </div>
+                <div class="project-result-3d">
+                    <i class="fas fa-check-circle"></i>
+                    <span>60% reduction in documentation time</span>
+                </div>
+            </div>
+
+            <div class="project-card-3d holographic">
+                <div class="project-icon-3d">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="project-title-3d">AI Security Policy Optimizer</h3>
+                <p class="project-desc-3d">
+                    Security analysis tool for Palo Alto and Cisco ASA that uses AI to identify redundant rules, 
+                    security gaps, and optimization opportunities across multi-site deployments.
+                </p>
+                <div class="project-tech-3d">
+                    <span class="tech-tag-3d">Python</span>
+                    <span class="tech-tag-3d">REST APIs</span>
+                    <span class="tech-tag-3d">Pandas</span>
+                    <span class="tech-tag-3d">AI Analysis</span>
+                </div>
+                <div class="project-result-3d">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Audit time: 3 days → 4 hours</span>
+                </div>
+            </div>
+
+            <div class="project-card-3d holographic">
+                <div class="project-icon-3d">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3 class="project-title-3d">Smart User Onboarding System</h3>
+                <p class="project-desc-3d">
+                    Automated provisioning system using AI-assisted PowerShell scripts for Active Directory, 
+                    Exchange mailboxes, VLAN assignments, and security group configurations.
+                </p>
+                <div class="project-tech-3d">
+                    <span class="tech-tag-3d">PowerShell</span>
+                    <span class="tech-tag-3d">Active Directory</span>
+                    <span class="tech-tag-3d">Exchange</span>
+                    <span class="tech-tag-3d">AI Code Gen</span>
+                </div>
+                <div class="project-result-3d">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Onboarding: 2 hours → 15 minutes</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section -->
+    <section id="certifications">
+        <div class="section-header">
+            <span class="section-number">05.</span>
+            <h2 class="section-title">Certifications</h2>
+        </div>
+        <div class="certs-3d">
+            <div class="cert-card-3d">
+                <div class="cert-front holographic">
+                    <i class="fas fa-certificate cert-icon-3d"></i>
+                    <h3 class="cert-title-3d">Cisco Networking Academy</h3>
+                    <span class="cert-date-3d">Networking Basics</span>
+                    <p style="color: var(--text);">Feb 04, 2026</p>
+                    <p style="margin-top: 1rem; color: var(--accent);"><i class="fas fa-sync-alt"></i> Hover to flip</p>
+                </div>
+                <div class="cert-back holographic">
+                    <h3 class="cert-title-3d">Skills Acquired</h3>
+                    <ul class="cert-skills-3d">
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> Network communication</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> IPv4/IPv6 addressing</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> Router configuration</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> Troubleshooting</li>
+                    </ul>
+                    <a href="#" class="cert-verify">Verify Credential</a>
+                </div>
+            </div>
+
+            <div class="cert-card-3d">
+                <div class="cert-front holographic">
+                    <i class="fas fa-brain cert-icon-3d"></i>
+                    <h3 class="cert-title-3d">be10x AI Workshop</h3>
+                    <span class="cert-date-3d">AI Tools & ChatGPT</span>
+                    <p style="color: var(--text);">Dec 07, 2025</p>
+                    <p style="margin-top: 1rem; color: var(--accent);"><i class="fas fa-sync-alt"></i> Hover to flip</p>
+                </div>
+                <div class="cert-back holographic">
+                    <h3 class="cert-title-3d">Skills Acquired</h3>
+                    <ul class="cert-skills-3d">
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> AI presentations</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> Data analysis</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> AI-assisted coding</li>
+                        <li><i class="fas fa-check" style="color: var(--accent);"></i> Workflow automation</li>
+                    </ul>
+                    <a href="#" class="cert-verify">Verify Credential</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="contact-3d">
+            <p class="section-number">06.</p>
+            <h2 class="contact-title-3d glitch" data-text="Get In Touch">Get In Touch</h2>
+            <p class="contact-text-3d">
+                I'm currently looking for new opportunities in Riyadh, Saudi Arabia. 
+                Whether you have a question or just want to say hi, I'll do my best to get back to you!
+            </p>
+            
+            <div class="contact-hologram">
+                <div class="contact-item-3d">
+                    <a href="mailto:smwajid0007@gmail.com" class="contact-item-inner holographic">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </a>
+                </div>
+                <div class="contact-item-3d">
+                    <a href="tel:+917097780293" class="contact-item-inner holographic">
+                        <i class="fas fa-phone"></i>
+                        <span>Call</span>
+                    </a>
+                </div>
+                <div class="contact-item-3d">
+                    <a href="#" class="contact-item-inner holographic">
+                        <i class="fab fa-linkedin-in"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                </div>
+                <div class="contact-item-3d">
+                    <a href="#" class="contact-item-inner holographic">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                </div>
+            </div>
+
+            <a href="mailto:smwajid0007@gmail.com" class="btn-3d holographic" style="padding: 1.2rem 3rem;">
+                Say Hello <i class="fas fa-paper-plane"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <canvas class="matrix-bg" id="matrix-canvas"></canvas>
+        <div class="footer-glow"></div>
+        <div class="social-3d">
+            <a href="#" class="social-item-3d holographic"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-item-3d holographic"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-item-3d holographic"><i class="fab fa-twitter"></i></a>
+            <a href="mailto:smwajid0007@gmail.com" class="social-item-3d holographic"><i class="fas fa-envelope"></i></a>
+        </div>
+        <p style="position: relative; z-index: 1;">Designed & Built by Syed Mohammed Wajid</p>
+        <p style="margin-top: 0.5rem; color: var(--accent); font-size: 0.9rem; position: relative; z-index: 1;">
+            <i class="fas fa-robot"></i> AI-Augmented Network Engineer
+        </p>
+    </footer>
+
+    <script>
+        // Remove loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2500);
+        });
+
+        // Custom Cursor with Trail
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+        const trails = [];
+        const trailCount = 5;
+
+        for(let i = 0; i < trailCount; i++) {
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            document.body.appendChild(trail);
+            trails.push({ element: trail, x: 0, y: 0 });
+        }
+
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+            
+            setTimeout(() => {
+                follower.style.left = mouseX + 'px';
+                follower.style.top = mouseY + 'px';
+            }, 100);
+        });
+
+        // Trail animation
+        function animateTrails() {
+            trails.forEach((trail, index) => {
+                const delay = (index + 1) * 2;
+                trail.x += (mouseX - trail.x) / delay;
+                trail.y += (mouseY - trail.y) / delay;
+                trail.element.style.left = trail.x + 'px';
+                trail.element.style.top = trail.y + 'px';
+                trail.element.style.opacity = 0.5 - (index * 0.1);
+            });
+            requestAnimationFrame(animateTrails);
+        }
+        animateTrails();
+
+        // Particle explosion on click
+        document.addEventListener('click', (e) => {
+            for(let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = e.clientX + 'px';
+                particle.style.top = e.clientY + 'px';
+                
+                const angle = (i / 12) * Math.PI * 2;
+                const velocity = 100 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                
+                document.body.appendChild(particle);
+                
+                gsap.to(particle, {
+                    x: tx,
+                    y: ty,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power2.out',
+                    onComplete: () => particle.remove()
+                });
+            }
+        });
+
+        // Three.js Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create neural network particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 2000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 100;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            color: 0x00f0ff,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Create connections
+        const linesGeometry = new THREE.BufferGeometry();
+        const linesCount = 500;
+        const linesPosArray = new Float32Array(linesCount * 6);
+
+        for(let i = 0; i < linesCount; i++) {
+            const x1 = (Math.random() - 0.5) * 50;
+            const y1 = (Math.random() - 0.5) * 50;
+            const z1 = (Math.random() - 0.5) * 50;
+            const x2 = x1 + (Math.random() - 0.5) * 10;
+            const y2 = y1 + (Math.random() - 0.5) * 10;
+            const z2 = z1 + (Math.random() - 0.5) * 10;
+            
+            linesPosArray[i * 6] = x1;
+            linesPosArray[i * 6 + 1] = y1;
+            linesPosArray[i * 6 + 2] = z1;
+            linesPosArray[i * 6 + 3] = x2;
+            linesPosArray[i * 6 + 4] = y2;
+            linesPosArray[i * 6 + 5] = z2;
+        }
+
+        linesGeometry.setAttribute('position', new THREE.BufferAttribute(linesPosArray, 3));
+        const linesMaterial = new THREE.LineBasicMaterial({
+            color: 0x7000ff,
+            transparent: true,
+            opacity: 0.1
+        });
+        const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+        scene.add(linesMesh);
+
+        camera.position.z = 30;
+
+        // Mouse interaction
+        let targetX = 0;
+        let targetY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            targetX = (event.clientX / window.innerWidth) * 2 - 1;
+            targetY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            particlesMesh.rotation.x += 0.0002;
+            particlesMesh.rotation.y += 0.0003;
+            linesMesh.rotation.x += 0.0001;
+            linesMesh.rotation.y += 0.0002;
+
+            particlesMesh.rotation.x += targetY * 0.001;
+            particlesMesh.rotation.y += targetX * 0.001;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Network Visualization Lines
+        function createNetworkLines() {
+            const viz = document.getElementById('network-viz');
+            const nodes = viz.querySelectorAll('.network-node');
+            const center = nodes[0];
+            const centerRect = center.getBoundingClientRect();
+            const vizRect = viz.getBoundingClientRect();
+            
+            nodes.forEach((node, index) => {
+                if(index === 0) return;
+                
+                const line = document.createElement('div');
+                line.className = 'network-line';
+                
+                const nodeRect = node.getBoundingClientRect();
+                const x1 = centerRect.left + centerRect.width/2 - vizRect.left;
+                const y1 = centerRect.top + centerRect.height/2 - vizRect.top;
+                const x2 = nodeRect.left + nodeRect.width/2 - vizRect.left;
+                const y2 = nodeRect.top + nodeRect.height/2 - vizRect.top;
+                
+                const length = Math.sqrt(Math.pow(x2-x1, 2) + Math.pow(y2-y1, 2));
+                const angle = Math.atan2(y2-y1, x2-x1) * 180 / Math.PI;
+                
+                line.style.width = length + 'px';
+                line.style.left = x1 + 'px';
+                line.style.top = y1 + 'px';
+                line.style.transform = `rotate(${angle}deg)`;
+                
+                viz.appendChild(line);
+                
+                // Add data packets
+                setInterval(() => {
+                    const packet = document.createElement('div');
+                    packet.className = 'data-packet';
+                    packet.style.offsetPath = `path('M0,0 L${length},0')`;
+                    line.appendChild(packet);
+                    setTimeout(() => packet.remove(), 3000);
+                }, 2000 + Math.random() * 2000);
+            });
+        }
+
+        setTimeout(createNetworkLines, 1000);
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero animations
+        gsap.to('.hero-greeting', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 2.5,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.hero-subtitle', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 3.5,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.hero-description', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 3.8,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.hero-buttons', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 4.1,
+            ease: 'power3.out'
+        });
+
+        // About section animations
+        gsap.to('.about-text p', {
+            scrollTrigger: {
+                trigger: '#about',
+                start: 'top 80%',
+            },
+            opacity: 1,
+            x: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: 'power3.out'
+        });
+
+        // Stats morphing
+        const stats = [
+            { number: '3+', label: 'Years<br>Experience' },
+            { number: '500+', label: 'Endpoints<br>Managed' },
+            { number: '40%', label: 'MTTR<br>Reduction' },
+            { number: '60%', label: 'Doc Time<br>Saved' }
+        ];
+        let currentStat = 0;
+
+        setInterval(() => {
+            currentStat = (currentStat + 1) % stats.length;
+            const statNumber = document.getElementById('stat-number');
+            const statLabel = document.querySelector('.stat-label-morph');
+            
+            gsap.to('.stat-shape', {
+                scale: 0,
+                rotation: 180,
+                duration: 0.3,
+                onComplete: () => {
+                    statNumber.textContent = stats[currentStat].number;
+                    statLabel.innerHTML = stats[currentStat].label;
+                    gsap.to('.stat-shape', {
+                        scale: 1,
+                        rotation: 0,
+                        duration: 0.5,
+                        ease: 'back.out(1.7)'
+                    });
+                }
+            });
+        }, 3000);
+
+        // Timeline animation
+        gsap.to('.timeline-line', {
+            scrollTrigger: {
+                trigger: '#experience',
+                start: 'top 60%',
+            },
+            scaleY: 1,
+            duration: 1.5,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.exp-card-3d', {
+            scrollTrigger: {
+                trigger: '.exp-card-3d',
+                start: 'top 80%',
+            },
+            opacity: 1,
+            x: 0,
+            rotateY: 0,
+            duration: 1,
+            ease: 'power3.out'
+        });
+
+        // Skills Constellation
+        const skillsData = [
+            { name: 'Cisco', size: 90, x: 50, y: 50, z: 0 },
+            { name: 'Palo Alto', size: 80, x: 20, y: 20, z: 50 },
+            { name: 'Python', size: 85, x: 80, y: 20, z: -50 },
+            { name: 'AI/ML', size: 95, x: 20, y: 80, z: 50 },
+            { name: 'Security', size: 88, x: 80, y: 80, z: -50 },
+            { name: 'Cloud', size: 75, x: 50, y: 10, z: 100 },
+            { name: 'Linux', size: 70, x: 10, y: 50, z: -100 },
+            { name: 'Windows', size: 85, x: 90, y: 50, z: 100 },
+            { name: 'Automation', size: 90, x: 30, y: 40, z: 50 },
+            { name: 'OSPF', size: 75, x: 70, y: 60, z: -50 },
+            { name: 'BGP', size: 70, x: 40, y: 70, z: 100 },
+            { name: 'VLANs', size: 80, x: 60, y: 30, z: -100 },
+            { name: 'Docker', size: 65, x: 15, y: 65, z: 50 },
+            { name: 'Kubernetes', size: 60, x: 85, y: 35, z: -50 }
+        ];
+
+        const constellation = document.getElementById('skills-constellation');
+        
+        skillsData.forEach((skill, index) => {
+            const star = document.createElement('div');
+            star.className = 'skill-star holographic';
+            star.textContent = skill.name;
+            star.style.width = skill.size + 'px';
+            star.style.height = skill.size + 'px';
+            star.style.left = skill.x + '%';
+            star.style.top = skill.y + '%';
+            star.style.transform = `translateZ(${skill.z}px)`;
+            star.style.animationDelay = (index * 0.2) + 's';
+            star.style.animation = `float 6s ease-in-out infinite`;
+            constellation.appendChild(star);
+        });
+
+        // Add constellation lines
+        for(let i = 0; i < skillsData.length; i++) {
+            for(let j = i + 1; j < skillsData.length; j++) {
+                const distance = Math.sqrt(
+                    Math.pow(skillsData[i].x - skillsData[j].x, 2) + 
+                    Math.pow(skillsData[i].y - skillsData[j].y, 2)
+                );
+                
+                if(distance < 40) {
+                    const line = document.createElement('div');
+                    line.className = 'constellation-line';
+                    const x1 = skillsData[i].x;
+                    const y1 = skillsData[i].y;
+                    const x2 = skillsData[j].x;
+                    const y2 = skillsData[j].y;
+                    const length = distance * 5;
+                    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                    
+                    line.style.width = length + 'px';
+                    line.style.left = x1 + '%';
+                    line.style.top = y1 + '%';
+                    line.style.transform = `rotate(${angle}deg)`;
+                    constellation.appendChild(line);
+                }
+            }
+        }
+
+        // Project cards animation
+        gsap.to('.project-card-3d', {
+            scrollTrigger: {
+                trigger: '#projects',
+                start: 'top 70%',
+            },
+            opacity: 1,
+            rotateY: 0,
+            translateZ: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: 'power3.out'
+        });
+
+        // Certification cards animation
+        gsap.to('.cert-card-3d', {
+            scrollTrigger: {
+                trigger: '#certifications',
+                start: 'top 70%',
+            },
+            opacity: 1,
+            rotateY: 0,
+            duration: 1,
+            stagger: 0.3,
+            ease: 'power3.out'
+        });
+
+        // Matrix rain effect in footer
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const matrixCtx = matrixCanvas.getContext('2d');
+        
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = 200;
+        
+        const matrixChars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const matrixDrops = [];
+        const matrixFontSize = 14;
+        const matrixColumns = matrixCanvas.width / matrixFontSize;
+        
+        for(let i = 0; i < matrixColumns; i++) {
+            matrixDrops[i] = Math.random() * -100;
+        }
+        
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(2, 2, 5, 0.05)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            
+            matrixCtx.fillStyle = '#00f0ff';
+            matrixCtx.font = matrixFontSize + 'px monospace';
+            
+            for(let i = 0; i < matrixDrops.length; i++) {
+                const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                matrixCtx.fillText(text, i * matrixFontSize, matrixDrops[i] * matrixFontSize);
+                
+                if(matrixDrops[i] * matrixFontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    matrixDrops[i] = 0;
+                }
+                matrixDrops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 50);
+
+        // 3D Tilt effect for cards
+        document.querySelectorAll('.project-card-3d, .exp-card-3d').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(50px)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Resize handlers
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            matrixCanvas.width = window.innerWidth;
+        });
+    </script>
+
+</body>
+</html>
